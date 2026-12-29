@@ -1113,6 +1113,8 @@ local function start()
     showBackdrop = noctalia.getConfig("backdrop") ~= false
     local asked = noctalia.state.get("wh.view")
     view = table.find(shared.VIEWS, asked) and asked or noctalia.getConfig("default_view") or "honeycomb"
+    local order = noctalia.getConfig("default_sort")
+    sortMode = table.find(SORTS, order) and order or "name"
     favs = noctalia.state.get("wh.favs") or {}
     adoptIndex(noctalia.state.get("wh.index"))
     hoverAfter = 0.6 -- the pointer may already rest on a card

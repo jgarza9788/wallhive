@@ -28,6 +28,18 @@ options = [
 ]
 
 [[setting]]
+key = "default_sort"
+type = "select"
+label_key = "settings.default_sort.label"
+description_key = "settings.default_sort.description"
+default = "name"
+options = [
+    { value = "name", label_key = "settings.default_sort.name" },
+    { value = "colour", label_key = "settings.default_sort.colour" },
+    { value = "newest", label_key = "settings.default_sort.newest" },
+]
+
+[[setting]]
 key = "wallpaper_dir"
 type = "folder"
 label_key = "settings.wallpaper_dir.label"

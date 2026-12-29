@@ -56,7 +56,7 @@ Switch with the buttons in the control bar or the number keys, and the cards fly
 | `Space` | Peek: hide the cards and show the wallpaper in full. |
 | `r` | Shuffle: spin, slow down and land on a random wallpaper. |
 | `/` | Search by name. `Enter` goes back to the cards. |
-| `s` | Sort by name, colour or newest. |
+| `s` | Sort by name, colour or newest, until the picker closes. |
 | `f` | Add the wallpaper to your favourites, or remove it. |
 | `Tab` | Show only favourites. |
 | `1` to `5` | Honeycomb, slices, card fan, grid, bubbles. |
@@ -86,6 +86,7 @@ noctalia msg plugins enable jgarza/wallhive
 | Setting | Type | Default | Description |
 | --- | --- | --- | --- |
 | `default_view` | `select` | `honeycomb` | The view the picker opens in: `honeycomb`, `slices`, `fan`, `grid` or `bubbles`. |
+| `default_sort` | `select` | `name` | The order the picker opens in: `name`, `colour` or `newest` (newest first). |
 | `wallpaper_dir` | `folder` | empty | The folder to show. Empty uses the wallpaper folder set in Noctalia. |
 | `extra_dirs` | `string_list` | empty | More folders to show. |
 | `subfolders` | `bool` | `true` | Also look inside subfolders. |

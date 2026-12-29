@@ -9,6 +9,13 @@
       "grid": "Grid",
       "bubbles": "Bubbles"
     },
+    "default_sort": {
+      "label": "Sort by",
+      "description": "The order wallpapers are in when the picker opens. While it is open, the control bar and the S key change it too.",
+      "name": "Name",
+      "colour": "Colour",
+      "newest": "Newest first"
+    },
     "wallpaper_dir": {
       "label": "Wallpaper folder",
       "description": "Leave empty to use Noctalia's own wallpaper folder."
