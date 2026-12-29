@@ -48,7 +48,6 @@ local still = 0
 local slots = {} -- backdrop images, oldest first
 
 local filterHue, favsOnly, query = nil, false, ""
-local SORTS = { "name", "colour", "newest" }
 local sortMode = "name"
 
 local offset, reveal, wheelAcc, wheelIdle = nil, "a", 0, 1
@@ -1012,7 +1011,7 @@ local function toggleFavsOnly()
 end
 
 local function cycleSort()
-    sortMode = SORTS[table.find(SORTS, sortMode) % #SORTS + 1]
+    sortMode = shared.SORTS[table.find(shared.SORTS, sortMode) % #shared.SORTS + 1]
     rebuildList(true)
 end
 
@@ -1113,8 +1112,9 @@ local function start()
     showBackdrop = noctalia.getConfig("backdrop") ~= false
     local asked = noctalia.state.get("wh.view")
     view = table.find(shared.VIEWS, asked) and asked or noctalia.getConfig("default_view") or "honeycomb"
-    local order = noctalia.getConfig("default_sort")
-    sortMode = table.find(SORTS, order) and order or "name"
+    local order = noctalia.state.get("wh.sort")
+    order = table.find(shared.SORTS, order) and order or noctalia.getConfig("default_sort")
+    sortMode = table.find(shared.SORTS, order) and order or "name"
     favs = noctalia.state.get("wh.favs") or {}
     adoptIndex(noctalia.state.get("wh.index"))
     hoverAfter = 0.6 -- the pointer may already rest on a card

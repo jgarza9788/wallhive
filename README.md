@@ -94,11 +94,12 @@ noctalia msg plugins enable jgarza/wallhive
 | `backdrop` | `bool` | `true` | Show the selected wallpaper, dark and blurred, behind the cards. |
 | `pause_blur` | `bool` | `false` | Umbriel only: turn the compositor's blur off while the picker is open. See Performance. |
 
-The bar widget has one setting of its own:
+The bar widget has two settings of its own:
 
 | Setting | Type | Default | Description |
 | --- | --- | --- | --- |
 | `view` | `select` | `default` | The view this button opens. `default` uses the plugin's `default_view`. |
+| `sort` | `select` | `default` | The order this button opens the picker in. `default` uses the plugin's `default_sort`. |
 
 ## IPC
 

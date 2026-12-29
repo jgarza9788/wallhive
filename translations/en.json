@@ -47,6 +47,10 @@
       "label": "View",
       "description": "The view this button opens the picker in.",
       "default": "Same as the plugin setting"
+    },
+    "sort": {
+      "label": "Sort by",
+      "description": "The order wallpapers are in when this button opens the picker."
     }
   }
 }

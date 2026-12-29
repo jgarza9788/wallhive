@@ -11,6 +11,7 @@
 --   wh.open   panel -> stage: whether the picker is open
 --   wh.want   widget -> panel: view the bar button asks for, or ""
 --   wh.view   panel -> stage: view asked for when opening, or ""
+--   wh.wantSort, wh.sort  the same two steps for the sort order
 --   wh.cmd    panel -> stage: { n, key = chord, again } or { n, action, value }
 --   wh.ui     stage -> panel: what the control bar shows
 --   wh.done   stage -> panel: { n }, a wallpaper was applied, close
@@ -21,6 +22,7 @@ shared.PANEL = "jgarza/wallhive:picker"
 shared.STAGE = "stage"
 shared.GLYPH = "hexagons"
 shared.VIEWS = { "honeycomb", "slices", "fan", "grid", "bubbles" } -- in the order of the number keys
+shared.SORTS = { "name", "colour", "newest" } -- in the order the S key cycles
 shared.VIEW_INFO = {
     honeycomb = { name = "Honeycomb", glyph = "hexagon" },
     slices = { name = "Slices", glyph = "columns-3" },

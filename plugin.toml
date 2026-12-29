@@ -109,6 +109,19 @@ options = [
     { value = "bubbles", label_key = "settings.default_view.bubbles" },
 ]
 
+[[widget.setting]]
+key = "sort"
+type = "select"
+label_key = "settings.sort.label"
+description_key = "settings.sort.description"
+default = "default"
+options = [
+    { value = "default", label_key = "settings.view.default" },
+    { value = "name", label_key = "settings.default_sort.name" },
+    { value = "colour", label_key = "settings.default_sort.colour" },
+    { value = "newest", label_key = "settings.default_sort.newest" },
+]
+
 # The control bar: a small panel, because panels get the keyboard, search and Escape.
 [[panel]]
 id = "picker"

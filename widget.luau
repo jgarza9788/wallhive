@@ -17,9 +17,11 @@ function update()
 end
 
 function onClick()
-    -- togglePanel cannot pass a view along, so leave it where the panel looks when it opens.
+    -- togglePanel cannot pass these along, so leave them where the panel looks when it opens.
     local view = noctalia.getConfig("view")
     noctalia.state.set("wh.want", table.find(shared.VIEWS, view) and view or "")
+    local order = noctalia.getConfig("sort")
+    noctalia.state.set("wh.wantSort", table.find(shared.SORTS, order) and order or "")
     noctalia.togglePanel(shared.PANEL)
 end
 
