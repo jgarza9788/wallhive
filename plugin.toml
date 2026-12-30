@@ -4,7 +4,7 @@
 
 id = "jgarza/wallhive"
 name = "Wallhive"
-version = "1.0.0"
+version = "1.0.1"
 plugin_api = 57
 author = "jgarza"
 license = "MIT"
