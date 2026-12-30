@@ -92,14 +92,17 @@ noctalia msg plugins enable jgarza/wallhive
 | `subfolders` | `bool` | `true` | Also look inside subfolders. |
 | `speed` | `select` | `snappy` | `relaxed`, `snappy`, or `instant` for no motion. |
 | `backdrop` | `bool` | `true` | Show the selected wallpaper, dark and blurred, behind the cards. |
-| `pause_blur` | `bool` | `false` | Umbriel only: turn the compositor's blur off while the picker is open. See Performance. |
+| `adaptive` | `bool` | `true` | Leave out effects when frames are slow. See Performance. |
+| `pause_blur` | `select` | `never` | Umbriel only: turn the compositor's blur off while the picker is open: `never`, `slow` (when frames are slow; needs `adaptive`) or `always`. See Performance. |
 
-The bar widget has two settings of its own:
+The bar widget has settings of its own. They apply when you open the picker with that button:
 
 | Setting | Type | Default | Description |
 | --- | --- | --- | --- |
 | `view` | `select` | `default` | The view this button opens. `default` uses the plugin's `default_view`. |
 | `sort` | `select` | `default` | The order this button opens the picker in. `default` uses the plugin's `default_sort`. |
+| `adapt` | `select` | `default` | `on` or `off`. `default` uses the plugin's `adaptive`. |
+| `blur` | `select` | `default` | `never`, `slow` or `always`. `default` uses the plugin's `pause_blur`. |
 
 ## IPC
 
@@ -109,7 +112,7 @@ While the picker is open, the `stage` entry accepts the name of a key from the t
 noctalia msg plugin jgarza/wallhive:stage all r
 ```
 
-The event `stats` writes the frame times since the last `stats` to Noctalia's log.
+The event `stats` writes the frame times since the last `stats`, and the quality level, to Noctalia's log.
 
 ## Performance
 
@@ -117,8 +120,23 @@ While you move, only positions, scales and opacities change, and drawing stops o
 still has to redraw every window behind the picker on each frame. With translucent, blurred windows on a 4K screen and
 integrated graphics, that can cost more than the picker itself and make it stutter.
 
-If that happens on Umbriel, turn on `pause_blur`. In a test with four translucent windows on an Intel UHD 630, the
+With `adaptive` on, the picker watches its own frame times and leaves out more, one level at a time, while they are slow:
+
+1. The selected card's shadow and the cross-fade between views. Only one thumbnail is made at a time, and the blur is
+   paused if `pause_blur` is `slow`.
+2. The backdrop and the ripple.
+3. All movement, if it is still very slow.
+
+It never turns on what your settings turn off. The level is remembered until the shell restarts, and after 10 minutes the
+picker tries one level better when it opens. The screen's refresh rate is learned from the fastest frames, so 30 fps
+counts as fine until the picker has seen the screen do better.
+
+If it stutters on Umbriel, set `pause_blur` to `slow` or `always`. In a test with four translucent windows on an Intel UHD 630, the
 compositor's time per frame fell from 26 to 8 ms.
+
+On the same GPU with a 4K screen at 30 Hz, moving through the cards took 54 to 71 ms per frame before adaptive mode, and
+33 to 35 ms with it and `pause_blur` on `slow`. That is all a 30 Hz screen can show. Nearly all of the gain comes from
+pausing the blur; without that, leaving out effects only got it to about 47 to 52 ms.
 
 ## Notes
 
@@ -126,7 +144,7 @@ compositor's time per frame fell from 26 to 8 ms.
   read. 128 wallpapers took about 45 seconds and 27 MB the first time, and you can use the picker meanwhile. After that,
   only new or changed files are processed.
 - **Commands:** `find` and `magick` as described above, `true` to let the service take a short break during long work, and
-  `noctalia msg wallpaper-random` for a right-click on the bar widget. With `pause_blur` on, it also checks
+  `noctalia msg wallpaper-random` for a right-click on the bar widget. Unless `pause_blur` is `never`, it also checks
   `appearance.blur.enabled` with `umbriel config get`, turns it off with `umbriel config set` when the picker opens, and
   restores it with `umbriel config unset` when it closes. This does not change your config file.
 - **Network:** none.

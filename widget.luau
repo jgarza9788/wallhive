@@ -22,6 +22,7 @@ function onClick()
     noctalia.state.set("wh.want", table.find(shared.VIEWS, view) and view or "")
     local order = noctalia.getConfig("sort")
     noctalia.state.set("wh.wantSort", table.find(shared.SORTS, order) and order or "")
+    noctalia.state.set("wh.wantTune", { adapt = noctalia.getConfig("adapt"), blur = noctalia.getConfig("blur") })
     noctalia.togglePanel(shared.PANEL)
 end
 

@@ -39,9 +39,18 @@
       "label": "Preview behind the cards",
       "description": "Show the selected wallpaper across the whole picker."
     },
+    "adaptive": {
+      "label": "Adapt to slow frames",
+      "description": "Leaves out effects step by step when the picker cannot keep up, and remembers that for the next time.",
+      "on": "On",
+      "off": "Off"
+    },
     "pause_blur": {
       "label": "Pause blur while open (Umbriel)",
-      "description": "Turns the compositor's blur off while the picker covers the screen, and back on when it closes. Much smoother on integrated graphics at 4K."
+      "description": "Turns the compositor's blur off while the picker covers the screen, and back on when it closes. Much smoother on integrated graphics at 4K.",
+      "never": "Never",
+      "slow": "When slow",
+      "always": "Always"
     },
     "view": {
       "label": "View",

@@ -14,6 +14,7 @@
 local shared = require("./shared.luau")
 local motion = require("./motion.luau")
 local layouts = require("./layouts.luau")
+local quality = require("./quality.luau")
 
 local FOOT = 88 -- room for the control bar
 local SCROLL_HALF = 50000 -- the wheel catcher is this tall above and below its resting point
@@ -32,6 +33,9 @@ local view = "honeycomb"
 local outW, outH, stageH = 1920, 1080, 900
 local tempo = 1 -- animation speed; 0 turns movement off
 local showBackdrop = true
+local ripples = true
+local level, health = 0, nil -- how much is left out to keep up (quality.luau); health is nil when not adaptive
+local rested = true -- the next frame is the first after a rest, so its gap means nothing
 
 local open = false
 local sel = 0
@@ -277,7 +281,7 @@ local function apply()
     peeking = false
     applying = 0
     currentPath = item.p
-    ripT, ripX, ripY = 0, fx, fy
+    ripT, ripX, ripY = ripples and 0 or -1, fx, fy
     noctalia.setWallpaper(item.p)
     wake()
 end
@@ -440,12 +444,19 @@ local function radiusOf(shape, nh)
     return shape.round and nh / 2 or shape.radius or 0
 end
 
-local function drawCard(item, shapeView, x, y, h, r, o)
-    if o <= 0.004 or h < 1 then
+-- An invisible image still costs a shader pass per pixel, but it has to stay in the tree to
+-- have its texture ready. So it is shrunk to almost nothing.
+local HIDDEN = 0.02
+
+local function drawCard(item, shapeView, x, y, h, r, o, preload)
+    if (o <= 0.004 and not preload) or h < 1 then
         return
     end
     local shape = SHAPES[shapeView]
     local nh = nodeHeight(shapeView)
+    if preload then
+        h, o = nh * HIDDEN, 0
+    end
     local key = shape.file .. "-" .. shapeView .. "-" .. item.k
     if item.ok then
         put(ui.image, {
@@ -473,9 +484,11 @@ local function drawWide(item, x, y, h, e, o)
     local s = layouts.SLICE
     local body = (s.narrow + (s.wide - s.narrow) * e) / s.h
     local full = s.wide / s.h
+    local opacity = math.clamp(e * 2.4, 0, 1) * o
+    local hidden = opacity <= 0.004
     put(ui.image, {
         key = "wide-" .. item.k, path = `{THUMBS}/{item.k}-wide.webp`, width = nh * WIDE_RATIO, fit = "cover",
-        scaleX = math.max(0.02, body / full) * h / nh, scaleY = h / nh, opacity = math.clamp(e * 2.4, 0, 1) * o,
+        scaleX = hidden and HIDDEN or body / full * h / nh, scaleY = hidden and HIDDEN or h / nh, opacity = opacity,
     }, nh, x, y)
 end
 
@@ -490,7 +503,7 @@ local SHADOWS = {
 }
 
 local function drawShadow(x, y, h, r, o)
-    if o <= 0.004 then
+    if o <= 0.004 or level >= 1 then
         return
     end
     local s = SHADOWS[view]
@@ -513,18 +526,19 @@ local function drawHero(item, x, y, h, r, e, o)
         end
     end
     local ringO = o * math.clamp(e * 1.6 - 0.5, 0, 1)
+    local hidden = ringO <= 0.004
     if view == "honeycomb" or view == "slices" then
         local file = view == "honeycomb" and "hex" or "wide"
         local nh = view == "honeycomb" and g.ch * 1.83 or nodeHeight("slices")
         put(ui.image, {
             key = "ring-" .. file, path = `{THUMBS}/ring-{file}-{ringColor}.svg`,
-            width = nh * (file == "hex" and layouts.HEX_RATIO or WIDE_RATIO), scale = h / nh, opacity = ringO,
+            width = nh * (file == "hex" and layouts.HEX_RATIO or WIDE_RATIO), scale = hidden and HIDDEN or h / nh, opacity = ringO,
         }, nh, x, y)
     else
         local nh = g.hive and g.ch * 1.83 or nodeHeight(view)
         put(ui.box, {
             key = "ring-" .. view, width = nh * shape.ratio, border = "primary", borderWidth = 3, radius = radiusOf(shape, nh),
-            scale = h / nh, rotation = r, opacity = ringO,
+            scale = hidden and HIDDEN or h / nh, rotation = r, opacity = ringO,
         }, nh, x, y)
     end
 end
@@ -572,6 +586,10 @@ local function drawItem(i, hero)
                 cross, oldShape = math.clamp(m * 2.2 - 0.4, 0, 1), fromView
                 -- The old picture stays until late: the new one may still be loading.
                 oldO = 1 - motion.smooth((m - 0.6) / 0.35)
+                if level >= 1 then
+                    cross = m >= 0.6 and 1 or 0 -- a plain swap, so no card is painted twice
+                    oldO = 1 - cross
+                end
             end
         else
             h *= math.max(0.01, motion.outBack(m))
@@ -597,7 +615,7 @@ local function drawItem(i, hero)
     if oldShape and oldO > 0 then
         drawCard(item, oldShape, x, y, h, r, o * oldO)
     end
-    drawCard(item, view, x, y, h, r, o * cross)
+    drawCard(item, view, x, y, h, r, o * cross, cross == 0)
     if view == "slices" and math.abs(i - pos) < 2.6 then
         drawWide(item, x, y, h, e, o * cross)
     end
@@ -700,6 +718,22 @@ local function render()
 end
 
 -- Frame loop -----------------------------------------------------------------------
+
+-- Leave out what this level leaves out. It never turns on what the settings turned off.
+local function setLevel(to)
+    level = to
+    if level >= 2 then
+        showBackdrop, slots = false, {}
+        ripples, ripArmed, ripT = false, false, -1
+    end
+    if level >= 3 then
+        tempo, spin = 0, nil
+    end
+end
+
+local function tellQuality()
+    noctalia.state.set("wh.quality", health and quality.save(health) or { level = 0 })
+end
 
 local function showBehind(item)
     if not showBackdrop or not item or not item.ok then
@@ -806,7 +840,7 @@ local function advance(dt)
     end
 
     -- One ripple when the focus arrives, not on every card it passes.
-    if ripArmed and tempo > 0 and not spin and not applying and morph >= 1 then
+    if ripArmed and ripples and tempo > 0 and not spin and not applying and morph >= 1 then
         local tx, ty = homeOf(sel)
         local arrived = g.flat and math.abs(pos - sel) < 0.12
             or not g.flat and math.abs(fx - tx) + math.abs(fy - ty) < g.cw * 0.12
@@ -895,7 +929,11 @@ function onFrameTick(deltaMs)
         return
     end
     local started = os.clock()
-    local dt = math.clamp((tonumber(deltaMs) or 16) / 1000, 0.001, 0.05)
+    local gap = tonumber(deltaMs) or 16
+    local first = rested
+    -- Slow frames take bigger steps, so animations keep their pace. The first one after a rest
+    -- counts as a normal frame, or everything would start with a jump.
+    local dt = first and 0.016 or math.clamp(gap / 1000, 0.001, 0.1)
     local busy = advance(dt)
     if not open then
         return
@@ -904,8 +942,16 @@ function onFrameTick(deltaMs)
     if not busy then
         layer.setNeedsFrameTick(false)
     end
+    rested = not busy
     local ms = (os.clock() - started) * 1000
-    local gap = tonumber(deltaMs) or 0
+    if not first and health and not leaving and quality.frame(health, gap, noctalia.nowMs()) then
+        setLevel(health.level)
+        tellQuality()
+        noctalia.log(`wallhive: frames are slow, quality level is now {level}`)
+    end
+    if first then
+        return
+    end
     stats.n += 1
     stats.gap += gap
     stats.late += gap > 25 and 1 or 0
@@ -1110,6 +1156,13 @@ local function start()
     local speed = noctalia.getConfig("speed")
     tempo = speed == "instant" and 0 or speed == "relaxed" and 0.62 or 1
     showBackdrop = noctalia.getConfig("backdrop") ~= false
+    local tune = noctalia.state.get("wh.tune")
+    local adapt = type(tune) == "table" and tune.adapt
+    if adapt == "on" or adapt ~= "off" and noctalia.getConfig("adaptive") ~= false then
+        health = quality.resume(noctalia.state.get("wh.quality"), layer.outputName() or "", noctalia.nowMs())
+        setLevel(health.level)
+    end
+    tellQuality()
     local asked = noctalia.state.get("wh.view")
     view = table.find(shared.VIEWS, asked) and asked or noctalia.getConfig("default_view") or "honeycomb"
     local order = noctalia.state.get("wh.sort")
@@ -1205,8 +1258,8 @@ function onIpc(event)
         return
     end
     if event == "stats" then
-        noctalia.log(string.format("wallhive: %d frames, %.1f ms apart, %d late; script average %.2f ms, worst %.2f ms; view %s, item %d of %d",
-            stats.n, stats.gap / math.max(1, stats.n), stats.late, stats.sum / math.max(1, stats.n), stats.max, view, sel, #list))
+        noctalia.log(string.format("wallhive: %d frames, %.1f ms apart, %d late; script average %.2f ms, worst %.2f ms; view %s, item %d of %d, level %d",
+            stats.n, stats.gap / math.max(1, stats.n), stats.late, stats.sum / math.max(1, stats.n), stats.max, view, sel, #list, level))
         stats = { n = 0, sum = 0, max = 0, gap = 0, late = 0 }
     end
 end

@@ -174,6 +174,8 @@ function onOpen(context)
     noctalia.state.set("wh.view", view)
     noctalia.state.set("wh.sort", noctalia.state.get("wh.wantSort") or "")
     noctalia.state.set("wh.wantSort", "")
+    noctalia.state.set("wh.tune", noctalia.state.get("wh.wantTune") or {})
+    noctalia.state.set("wh.wantTune", {})
     noctalia.state.set("wh.open", true)
     local output = noctalia.focusedOutputName()
     if output then
@@ -187,6 +189,7 @@ function onClose()
     open = false
     noctalia.state.set("wh.want", "") -- the bar button may have closed it
     noctalia.state.set("wh.wantSort", "")
+    noctalia.state.set("wh.wantTune", {})
     noctalia.state.set("wh.open", false)
 end
 

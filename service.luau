@@ -9,6 +9,7 @@
 local shared = require("./shared.luau")
 
 local JOBS = 3
+local JOBS_SLOW = 1 -- while the picker is open and struggling
 local EXTENSIONS = { jpg = true, jpeg = true, png = true, webp = true, bmp = true, gif = true, avif = true, jxl = true,
     heic = true, tif = true, tiff = true }
 local VERSION = 1 -- bump to rebake everything
@@ -26,6 +27,7 @@ local rev = 0
 local scanning, scanAgain, scannedOnce = false, false, false
 local masksReady, magickMissing = false, false
 local running = 0
+local pickerOpen, slow = false, false -- slow: the stage reports quality level 1 or worse
 local pending = 0
 local cursor = 1 -- bake outwards from this position
 local fresh = {} -- baked since the last publish
@@ -243,7 +245,7 @@ pump = function()
     if not masksReady then
         return
     end
-    while running < JOBS and pending > 0 do
+    while running < ((pickerOpen and slow) and JOBS_SLOW or JOBS) and pending > 0 do
         local item = nextItem()
         if not item then
             break
@@ -461,9 +463,27 @@ local function syncBlur()
     end, 5000)
 end
 
-noctalia.state.watch("wh.open", function(open)
-    wantBlurOff = open == true and noctalia.getConfig("pause_blur") == true
+local function onPicker()
+    local mode = noctalia.getConfig("pause_blur")
+    local tune = noctalia.state.get("wh.tune")
+    local own = type(tune) == "table" and tune.blur -- the bar button's own choice
+    if own == "never" or own == "slow" or own == "always" then
+        mode = own
+    end
+    -- It was a switch before it had three choices; true is what "always" was called then.
+    wantBlurOff = pickerOpen and (mode == "always" or mode == true or mode == "slow" and slow)
     syncBlur()
+    pump()
+end
+
+noctalia.state.watch("wh.open", function(open)
+    pickerOpen = open == true
+    onPicker()
+end)
+
+noctalia.state.watch("wh.quality", function(value)
+    slow = type(value) == "table" and (value.level or 0) >= 1
+    onPicker()
 end)
 
 -- Entry points ---------------------------------------------------------------------

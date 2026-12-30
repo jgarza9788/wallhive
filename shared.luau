@@ -12,8 +12,10 @@
 --   wh.want   widget -> panel: view the bar button asks for, or ""
 --   wh.view   panel -> stage: view asked for when opening, or ""
 --   wh.wantSort, wh.sort  the same two steps for the sort order
+--   wh.wantTune, wh.tune  the same for { adapt, blur }; the service reads wh.tune too
 --   wh.cmd    panel -> stage: { n, key = chord, again } or { n, action, value }
 --   wh.ui     stage -> panel: what the control bar shows
+--   wh.quality  stage -> service, and the next stage: { level, refresh, output, at }, see quality.luau
 --   wh.done   stage -> panel: { n }, a wallpaper was applied, close
 
 local shared = {}

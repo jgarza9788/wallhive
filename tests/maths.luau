@@ -10,7 +10,7 @@ end
 local function finite(x) return x == x and math.abs(x) < 1e7 end
 
 -- Springs settle on the target, at any frame rate, without blowing up.
-for _, dt in { 1 / 240, 1 / 144, 1 / 60, 0.05 } do
+for _, dt in { 1 / 240, 1 / 144, 1 / 60, 0.05, 0.1 } do
     for _, zeta in { 0.76, 0.8, 1 } do
         local x, v, peak = 0, 0, 0
         for _ = 1, math.ceil(1.2 / dt) do

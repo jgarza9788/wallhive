@@ -80,11 +80,23 @@ description_key = "settings.backdrop.description"
 default = true
 
 [[setting]]
-key = "pause_blur"
+key = "adaptive"
 type = "bool"
+label_key = "settings.adaptive.label"
+description_key = "settings.adaptive.description"
+default = true
+
+[[setting]]
+key = "pause_blur"
+type = "select"
 label_key = "settings.pause_blur.label"
 description_key = "settings.pause_blur.description"
-default = false
+default = "never"
+options = [
+    { value = "never", label_key = "settings.pause_blur.never" },
+    { value = "slow", label_key = "settings.pause_blur.slow" },
+    { value = "always", label_key = "settings.pause_blur.always" },
+]
 
 [[service]]
 id = "service"
@@ -120,6 +132,32 @@ options = [
     { value = "name", label_key = "settings.default_sort.name" },
     { value = "colour", label_key = "settings.default_sort.colour" },
     { value = "newest", label_key = "settings.default_sort.newest" },
+]
+
+# Not named like the plugin settings they override, so the two cannot be mixed up.
+[[widget.setting]]
+key = "adapt"
+type = "select"
+label_key = "settings.adaptive.label"
+description_key = "settings.adaptive.description"
+default = "default"
+options = [
+    { value = "default", label_key = "settings.view.default" },
+    { value = "on", label_key = "settings.adaptive.on" },
+    { value = "off", label_key = "settings.adaptive.off" },
+]
+
+[[widget.setting]]
+key = "blur"
+type = "select"
+label_key = "settings.pause_blur.label"
+description_key = "settings.pause_blur.description"
+default = "default"
+options = [
+    { value = "default", label_key = "settings.view.default" },
+    { value = "never", label_key = "settings.pause_blur.never" },
+    { value = "slow", label_key = "settings.pause_blur.slow" },
+    { value = "always", label_key = "settings.pause_blur.always" },
 ]
 
 # The control bar: a small panel, because panels get the keyboard, search and Escape.
