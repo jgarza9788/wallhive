@@ -70,10 +70,16 @@ Switch with the buttons in the control bar or the number keys, and the cards fly
 - Click a colour dot in the control bar to show only wallpapers of that colour.
 - Click next to the cards to close.
 
-### Manual install
+### Install
 
-To install it from GitHub instead of the plugin store, clone it into a folder for local plugins, add that folder as a
-source, and enable the plugin:
+Add my plugin source once, then enable the plugin. Noctalia keeps it up to date.
+
+```sh
+noctalia msg plugins source add jgarza git https://github.com/jgarza9788/noctalia-plugins
+noctalia msg plugins enable jgarza/wallhive
+```
+
+To work on the code instead, clone it into a folder for local plugins and add that folder as a source:
 
 ```sh
 git clone https://github.com/jgarza9788/wallhive ~/.local/share/noctalia-plugins/wallhive
