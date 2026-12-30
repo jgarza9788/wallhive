@@ -19,6 +19,7 @@ local quality = require("./quality.luau")
 local FOOT = 88 -- room for the control bar
 local SCROLL_HALF = 50000 -- the wheel catcher is this tall above and below its resting point
 local WHEEL_STEP = 56 -- the least a scroll view moves for one notch
+local DOUBLE_CLICK = 400 -- ms
 local THUMBS = shared.thumbs()
 
 local all = {} -- every wallpaper with a thumbnail, from the service
@@ -56,6 +57,7 @@ local sortMode = "name"
 
 local offset, reveal, wheelAcc, wheelIdle = nil, "a", 0, 1
 local hoverIndex, hoverAfter = nil, 0
+local clicked, clickedAt = nil, 0 -- the card selected by the last click, and when (ms)
 local targets, grab = {}, { x = 0, y = 99999, w = 100, h = 100, parked = true } -- see hits() and catcher()
 local currentPath = ""
 local ringColor = "ffffff"
@@ -982,8 +984,23 @@ function onHitHover(state, key)
     end
 end
 
+-- The second half of a double click or double tap. The first one moved the cards, so whatever
+-- is under the pointer by now, the card meant is the one selected then.
+local function clickedTwice()
+    local twice = clicked ~= nil and clicked == sel and noctalia.nowMs() - clickedAt < DOUBLE_CLICK
+    clicked = nil
+    return twice
+end
+
 local function clickOn(i)
-    if not i or applying then
+    if applying then
+        return
+    end
+    if clickedTwice() then
+        apply()
+        return
+    end
+    if not i then
         return
     end
     if spin then
@@ -992,7 +1009,9 @@ local function clickOn(i)
     if i == sel then
         apply()
     else
+        hoverAfter = clock + DOUBLE_CLICK / 1000 -- the cards move under a resting pointer
         select(i)
+        clicked, clickedAt = i, noctalia.nowMs()
     end
 end
 
@@ -1009,6 +1028,10 @@ function onBlankClick()
     if peeking then
         peeking = false
         wake()
+    elseif applying then
+        return
+    elseif clickedTwice() then
+        apply()
     else
         noctalia.state.set("wh.done", { n = shared.nonce() })
     end

@@ -65,8 +65,8 @@ Switch with the buttons in the control bar or the number keys, and the cards fly
 ### Mouse
 
 - In the honeycomb, bubbles and grid, point at a card to select it and click to set it. In the slices and the fan, click
-  once to select and again to set.
-- Turn the wheel over a card to move.
+  once to select and again to set, or double-click (double-tap on a touchpad).
+- Turn the wheel over a card to move, or slide two fingers up or down on a touchpad.
 - Click a colour dot in the control bar to show only wallpapers of that colour.
 - Click next to the cards to close.
 
